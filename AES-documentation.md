@@ -15,14 +15,16 @@ get_random_bytes : for generating random keys and nonces
 
 
 # Data Preparation
-`data = 'secret data to transmit'.encode()`
-
+```python
+data = 'secret data to transmit'.encode()
+```
 The data to be encrypted is converted to bytes using the encode() method.
 
 # Key Generation
-`aes_key = get_random_bytes(16)`
-`hmac_key = get_random_bytes(16)`
-
+```python
+aes_key = get_random_bytes(16)
+hmac_key = get_random_bytes(16)
+```
 Two random keys are generated:
 aes_key: a 16-byte (128-bit) key for AES encryption
 hmac_key: a 16-byte (128-bit) key for HMAC authentication
@@ -116,3 +118,5 @@ An AES cipher object is created with the aes_key, the Counter (CTR) mode, and th
 
 # Sample Use Case:
 This code can be used in a scenario where sensitive data needs to be transmitted over an insecure channel, such as the internet. The data is encrypted using AES, and the encrypted data is authenticated using HMAC to ensure its integrity and authenticity. The encrypted file can be sent over the insecure channel, while the keys are shared securely with the receiver. Upon receiving the encrypted file, the receiver can verify the HMAC authentication tag and decrypt the AES-encrypted data to retrieve the original message.
+
+# Source Website: click [here](https://pycryptodome.readthedocs.io/en/latest/src/examples.html)
