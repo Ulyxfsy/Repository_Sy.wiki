@@ -1,6 +1,6 @@
-# Goal : Encrypt and Decrypt Data using AES
+# Goal : Encrypt and Decrypt Data using AES (using HMAC and CTR Mode)
 
-## 1. Encryption
+## 1. Encryption 
 ## Importing Libraries
 ```python
 from Crypto.Cipher import AES
@@ -118,5 +118,124 @@ An AES cipher object is created with the aes_key, the Counter (CTR) mode, and th
 
 ### Sample Use Case:
 This code can be used in a scenario where sensitive data needs to be transmitted over an insecure channel, such as the internet. The data is encrypted using AES, and the encrypted data is authenticated using HMAC to ensure its integrity and authenticity. The encrypted file can be sent over the insecure channel, while the keys are shared securely with the receiver. Upon receiving the encrypted file, the receiver can verify the HMAC authentication tag and decrypt the AES-encrypted data to retrieve the original message.
+
+
+# Goal : AES Encryption with OCB Mode
+## 1. Encryption
+## Importing Libraries
+```python
+from Crypto.Cipher import AES
+from Crypto.Random import get_random_bytes
+```
+Importing the necessary libraries from the pycryptodome package:
+
+AES: for AES encryption
+get_random_bytes: for generating random keys and nonces
+
+## Data Preparation
+```python
+data = 'secret data to transmit'.encode()
+```
+The data to be encrypted is converted to bytes using the encode() method
+
+## Key Generation
+```python
+aes_key = get_random_bytes(16)
+```
+A random 16-byte (128-bit) key is generated for AES encryption
+
+## AES Encryption with OCB Mode
+```python
+cipher = AES.new(aes_key, AES.MODE_OCB)
+ciphertext, tag = cipher.encrypt_and_digest(data)
+```
+An AES cipher object is created with the aes_key and the OCB mode. 
+The encrypt_and_digest() method is used to encrypt the data and produce a ciphertext and a tag. The tag serves as a MAC (Message Authentication Code) to verify the integrity of the ciphertext.
+
+## Nonce Length Verification
+```python
+assert len(cipher.nonce) == 15
+```
+The length of the nonce (a random value used to prevent replay attacks) is verified to ensure it is 15 bytes long, which is the recommended length for OCB mode.
+
+## Writing Encrypted Data to File
+```python
+with open("encrypted.bin", "wb") as f:
+    f.write(tag)
+    f.write(cipher.nonce)
+    f.write(ciphertext)
+```
+The encrypted data is written to a file named "encrypted.bin" in binary mode:
+
+The tag is written first
+The nonce is written next
+The ciphertext is written last
+
+## Secure Key Sharing
+The aes_key must be shared securely with the receiver, while the encrypted file "encrypted.bin" can be sent over an insecure channel.
+
+
+## 2. Decryption
+## Importing Libraries
+```python
+import sys
+from Crypto.Cipher import AES
+```
+
+## Reading Encrypted Data from File
+```python
+with open("encrypted.bin", "rb") as f:
+    tag = f.read(16)
+    nonce = f.read(15)
+    ciphertext = f.read()
+```
+The encrypted data is read from the file "encrypted.bin" in binary mode:
+
+The tag is read first (16 bytes)
+The nonce is read next (15 bytes)
+The ciphertext is read last
+
+## AES Decryption with OCB Mode
+```python
+cipher = AES.new(aes_key, AES.MODE_OCB, nonce=nonce)
+try:
+    message = cipher.decrypt_and_verify(ciphertext, tag)
+except ValueError:
+    print("The message was modified!")
+    sys.exit(1)
+```
+An AES cipher object is created with the aes_key, the OCB mode, and the nonce. The decrypt_and_verify() method is used to decrypt the ciphertext and verify the integrity of the decrypted data using the tag. 
+If the verification fails, a ValueError exception is raised, indicating that the message was modified.
+
+#Print Decrypted Message
+```python
+print("Message:", message.decode())
+```
+
+
+## How OCB Mode Works:
+OCB mode is a more secure and efficient mode than other AES modes, such as CTR or CBC. It provides both confidentiality and integrity protection by using a single key for encryption and authentication.
+
+### Overview of the OCB mode encryption process:
+1. The plaintext data is divided into blocks.
+2. A random nonce is generated for each block.
+3. The plaintext block is encrypted using the AES key and the nonce.
+4. A tag is generated for each block using the encrypted block and the nonce.
+5. The ciphertext block and the tag are concatenated to form the final encrypted block.
+
+### OCB mode decryption process:
+1. The encrypted block is divided into the ciphertext block and the tag.
+2. The ciphertext block is decrypted using the AES key and the nonce.
+3. The decrypted block is verified using the tag and the nonce.
+4. If the verification fails, the decryption process is aborted.
+
+### Advantages of OCB Mode:
+More secure than other AES modes, such as CTR or CBC
+Provides both confidentiality and integrity protection
+More efficient than other AES modes, such as CBC
+
+### Disadvantages of OCB Mode:
+Limited compatibility with older systems that may not support OCB mode
+May require additional dependencies or libraries to support OCB mode
 
 ## Source Website: click [here](https://pycryptodome.readthedocs.io/en/latest/src/examples.html)
