@@ -1,7 +1,7 @@
 # Goal : Encrypt and Decrypt Data using AES
 
-# 1. Encryption
-# Importing Libraries
+## 1. Encryption
+## Importing Libraries
 ```python
 from Crypto.Cipher import AES
 from Crypto.Hash import HMAC, SHA256
@@ -14,13 +14,13 @@ HMAC and SHA256 : for HMAC Authentication
 get_random_bytes : for generating random keys and nonces
 
 
-# Data Preparation
+## Data Preparation
 ```python
 data = 'secret data to transmit'.encode()
 ```
 The data to be encrypted is converted to bytes using the encode() method.
 
-# Key Generation
+## Key Generation
 ```python
 aes_key = get_random_bytes(16)
 hmac_key = get_random_bytes(16)
@@ -30,7 +30,7 @@ aes_key: a 16-byte (128-bit) key for AES encryption
 hmac_key: a 16-byte (128-bit) key for HMAC authentication
 
 
-# AES Encryption
+## AES Encryption using CTR mode 
 ```python
 cipher = AES.new(aes_key, AES.MODE_CTR)
 ciphertext = cipher.encrypt(data)
@@ -39,7 +39,7 @@ ciphertext = cipher.encrypt(data)
 An AES cipher object is created with the aes_key and the Counter (CTR) mode. 
 The encrypt() method is then used to encrypt the data, producing the ciphertext.
 
-# HMAC Authentication
+## HMAC Authentication
 ```python
 hmac = HMAC.new(hmac_key, digestmod=SHA256)
 tag = hmac.update(cipher.nonce + ciphertext).digest()
@@ -50,7 +50,7 @@ The digest() method is then used to produce the authentication tag.
 
 
 
-# Writing Encrypted Data to File
+## Writing Encrypted Data to File
 ```python
 with open("encrypted.bin", "wb") as f:
     f.write(tag)
@@ -64,7 +64,7 @@ The nonce is written next
 The ciphertext is written last
 
 
-# Secure Key Sharing
+## Secure Key Sharing
 The encrypted data is written to a file named "encrypted.bin" in binary mode:
 
 The authentication tag is written first
@@ -72,7 +72,7 @@ The nonce is written next
 The ciphertext is written last
 
 
-# 2. Decryption and Verifying HMAC
+## 2. Decryption and Verifying HMAC
 # Import Libraries
 ```python
 import sys
@@ -80,7 +80,7 @@ from Crypto.Cipher import AES
 from Crypto.Hash import HMAC, SHA256
 ```
 
-# Reading Encrypted Data from File
+## Reading Encrypted Data from File
 ```python
 with open("encrypted.bin", "rb") as f:
     tag = f.read(32)
@@ -95,7 +95,7 @@ The nonce is read next (8 bytes)
 The ciphertext is read last
 
 
-# Verifying HMAC Authentication Tag 
+## Verifying HMAC Authentication Tag 
 ```python
 try:
     hmac = HMAC.new(hmac_key, digestmod=SHA256)
@@ -108,7 +108,7 @@ An HMAC object is created with the hmac_key and the SHA-256 digest mode.
 The verify() method is used to verify the authentication tag. 
 If the verification fails, a ValueError exception is raised, indicating that the message was tampered with, therefore data integrity is compromised.
 
-# Decrypt
+## Decrypt
 ```python
 cipher = AES.new(aes_key, AES.MODE_CTR, nonce=nonce)
 message = cipher.decrypt(ciphertext)
@@ -116,7 +116,7 @@ print("Message:", message.decode())
 ```
 An AES cipher object is created with the aes_key, the Counter (CTR) mode, and the nonce. The decrypt() method is used to decrypt the ciphertext, producing the original message.
 
-# Sample Use Case:
+### Sample Use Case:
 This code can be used in a scenario where sensitive data needs to be transmitted over an insecure channel, such as the internet. The data is encrypted using AES, and the encrypted data is authenticated using HMAC to ensure its integrity and authenticity. The encrypted file can be sent over the insecure channel, while the keys are shared securely with the receiver. Upon receiving the encrypted file, the receiver can verify the HMAC authentication tag and decrypt the AES-encrypted data to retrieve the original message.
 
-# Source Website: click [here](https://pycryptodome.readthedocs.io/en/latest/src/examples.html)
+## Source Website: click [here](https://pycryptodome.readthedocs.io/en/latest/src/examples.html)
